@@ -49,7 +49,6 @@ const Ticker = () => {
           let previousPrice = previousRates[item.symbol];
 
           // 2. EMERGENCY MOCK: If the server is empty/sleeping, we FORCE a difference for testing
-          // This ensures you see Red/Green right now!
           if (!previousPrice) {
             previousPrice =
               index % 2 === 0 ? currentPrice - 0.01 : currentPrice + 0.01;

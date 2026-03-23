@@ -23,15 +23,9 @@ const TrendChart = ({ from, to, liveRate }) => {
         );
         const data = await response.json();
 
-        // --- THE CROSS-CURRENCY MATH ---
         const formatted = data.map((entry) => {
-          // 1. Get the rate of the "From" currency relative to USD (e.g., USD/GBP)
           const fromRateInUSD = entry.rates[from] || 1;
-          // 2. Get the rate of the "To" currency relative to USD (e.g., USD/NGN)
           const toRateInUSD = entry.rates[to] || 0;
-
-          // 3. Calculate the cross rate (e.g., GBP/NGN)
-          // Math: (USD/NGN) / (USD/GBP) = GBP/NGN
           const crossRate = toRateInUSD / fromRateInUSD;
 
           return {
@@ -40,7 +34,6 @@ const TrendChart = ({ from, to, liveRate }) => {
           };
         });
 
-        // Add the Live Point at the end for perfect accuracy
         if (liveRate) {
           formatted.push({
             time: "Now",
@@ -57,7 +50,7 @@ const TrendChart = ({ from, to, liveRate }) => {
     };
 
     fetchHistory();
-  }, [from, to, liveRate]); // Component refreshes if any currency changes
+  }, [from, to, liveRate]);
 
   useEffect(() => {
     if (allData.length > 0) {
@@ -65,24 +58,29 @@ const TrendChart = ({ from, to, liveRate }) => {
     }
   }, [range, allData]);
 
+  // SKELETON LOADER
   if (loading)
     return (
-      <div className="h-40 flex items-center justify-center text-xs text-slate-500 font-mono">
-        Synchronizing...
+      <div className="w-full h-64 mt-8 bg-slate-50 dark:bg-slate-900/40 rounded-3xl border border-dashed border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center gap-3">
+        <div className="w-10 h-10 rounded-full border-2 border-slate-200 dark:border-slate-700 border-t-blue-500 animate-spin"></div>
+        <span className="text-[9px] font-black text-slate-400 dark:text-slate-600 uppercase tracking-[0.2em]">
+          Building Market Visualization
+        </span>
       </div>
     );
+
   if (allData.length < 2)
     return (
       <div className="h-40 flex items-center justify-center text-xs text-slate-500 italic">
-        Analyzing market...
+        Waiting for market movement...
       </div>
     );
 
   return (
-    <div className="w-full h-64 mt-8 p-4 bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden transition-all">
+    <div className="w-full h-64 mt-8 p-4 bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden transition-all animate-in fade-in duration-1000">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
         <h4 className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">
-          {from} / {to} Performance
+          {from} / {to} History
         </h4>
 
         <div className="flex bg-slate-100 dark:bg-slate-800/50 p-1 rounded-xl">
@@ -121,7 +119,10 @@ const TrendChart = ({ from, to, liveRate }) => {
           />
           <XAxis dataKey="time" hide={true} />
           <YAxis
-            domain={[(dataMin) => dataMin * 0.99, (dataMax) => dataMax * 1.01]}
+            domain={[
+              (dataMin) => dataMin * 0.995,
+              (dataMax) => dataMax * 1.005,
+            ]}
             hide={true}
           />
           <Tooltip
@@ -145,7 +146,7 @@ const TrendChart = ({ from, to, liveRate }) => {
             stroke="#3b82f6"
             strokeWidth={3}
             fill="url(#colorRate)"
-            animationDuration={800}
+            animationDuration={1500}
             baseLine="dataMin"
           />
         </AreaChart>
